@@ -17,7 +17,18 @@ def rms_norm(x, weight, eps):
     return (x/rms)*weight
 
 def silu(x):
-    return x / (1.0 + np.exp(-x)) #it basicially supress the numbers fo calculations dont happens with huge number, it never make any negate or positive number 0 in name of spressing
+    sigmoid = np.empty_like(x)
+
+    positive = x >= 0
+    negative = ~positive
+
+    sigmoid[positive] = 1 / (1 + np.exp(-x[positive]))
+
+    exp_x = np.exp(x[negative])
+    sigmoid[negative] = exp_x / (1 + exp_x)
+
+    return x * sigmoid 
+#it basicially supress the numbers fo calculations dont happens with huge number, it never make any negate or positive number 0 in name of spressing
 
 # now Softmax converts a vector of raw scores (logits) into probabilities that sum to 1.
 
